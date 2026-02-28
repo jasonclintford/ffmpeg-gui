@@ -1,0 +1,192 @@
+<UserControl x:Class="FFmpegStudio.Views.Pages.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FFmpegStudio.ViewModels">
+    <!-- DataContext is MainViewModel -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel MaxWidth="900">
+            <!-- Welcome Header -->
+            <TextBlock Text="Welcome to FFmpeg Studio"
+                       FontSize="{StaticResource FontSizeXLarge}"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="A comprehensive media processing suite powered by FFmpeg"
+                       FontSize="{StaticResource FontSizeMedium}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,4,0,24" />
+
+            <!-- Quick Actions -->
+            <TextBlock Text="Quick Actions"
+                       FontSize="{StaticResource FontSizeLarge}"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,12" />
+
+            <WrapPanel>
+                <Button Content="Open File" Style="{StaticResource AccentButton}"
+                        Command="{Binding OpenFileCommand}"
+                        Margin="0,0,8,8" Padding="20,12" />
+                <Button Content="Convert" Command="{Binding NavigateToCommand}" CommandParameter="Convert"
+                        Margin="0,0,8,8" Padding="20,12" />
+                <Button Content="Cut / Trim" Command="{Binding NavigateToCommand}" CommandParameter="CutTrim"
+                        Margin="0,0,8,8" Padding="20,12" />
+                <Button Content="Merge" Command="{Binding NavigateToCommand}" CommandParameter="Merge"
+                        Margin="0,0,8,8" Padding="20,12" />
+                <Button Content="Batch Process" Command="{Binding NavigateToCommand}" CommandParameter="Batch"
+                        Margin="0,0,8,8" Padding="20,12" />
+                <Button Content="Timeline Editor" Command="{Binding NavigateToCommand}" CommandParameter="Timeline"
+                        Margin="0,0,8,8" Padding="20,12" />
+            </WrapPanel>
+
+            <!-- Currently Loaded File -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,24,0,0"
+                    Visibility="{Binding CurrentMediaInfo, Converter={StaticResource NullToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Current File"
+                               FontSize="{StaticResource FontSizeMedium}"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,12" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="File:" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,4" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentMediaInfo.FileName}" TextTrimming="CharacterEllipsis" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Duration:" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,4" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentMediaInfo.DurationFormatted}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Size:" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,4" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentMediaInfo.FileSizeFormatted}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Format:" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,4" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CurrentMediaInfo.FormatLongName}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Recent Files -->
+            <TextBlock Text="Recent Files"
+                       FontSize="{StaticResource FontSizeLarge}"
+                       FontWeight="SemiBold"
+                       Margin="0,24,0,12" />
+
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="4"
+                    MinHeight="80">
+                <ItemsControl ItemsSource="{Binding RecentFiles}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="Transparent"
+                                    CornerRadius="{StaticResource SmallCornerRadius}"
+                                    Padding="12,8"
+                                    Cursor="Hand">
+                                <TextBlock Text="{Binding}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- Drag-Drop Hint -->
+            <Border Background="{StaticResource BackgroundLightBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="32"
+                    Margin="0,24,0,0"
+                    Visibility="{Binding CurrentMediaInfo, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="Drop a media file here to get started"
+                               FontSize="{StaticResource FontSizeMedium}"
+                               Foreground="{StaticResource TextTertiaryBrush}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="or use the Open File button above"
+                               FontSize="{StaticResource FontSizeSmall}"
+                               Foreground="{StaticResource TextTertiaryBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Feature Cards -->
+            <TextBlock Text="Features"
+                       FontSize="{StaticResource FontSizeLarge}"
+                       FontWeight="SemiBold"
+                       Margin="0,24,0,12" />
+
+            <UniformGrid Columns="3" Margin="0,0,0,24">
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="{StaticResource LargeCornerRadius}"
+                        Padding="16" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="Convert" FontWeight="SemiBold" />
+                        <TextBlock Text="H.264, H.265, AV1, ProRes, and more" FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="{StaticResource LargeCornerRadius}"
+                        Padding="16" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="Cut / Trim" FontWeight="SemiBold" />
+                        <TextBlock Text="Smart cut with keyframe alignment" FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="{StaticResource LargeCornerRadius}"
+                        Padding="16" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="Filters" FontWeight="SemiBold" />
+                        <TextBlock Text="Color, blur, sharpen, stabilize, and more" FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="{StaticResource LargeCornerRadius}"
+                        Padding="16" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="Merge" FontWeight="SemiBold" />
+                        <TextBlock Text="Concatenate with transitions" FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="{StaticResource LargeCornerRadius}"
+                        Padding="16" Margin="0,0,8,8">
+                    <StackPanel>
+                        <TextBlock Text="Streaming" FontWeight="SemiBold" />
+                        <TextBlock Text="RTMP, HLS, DASH live streaming" FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="{StaticResource LargeCornerRadius}"
+                        Padding="16" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="Timeline" FontWeight="SemiBold" />
+                        <TextBlock Text="Multi-track timeline editor" FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

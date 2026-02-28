@@ -1,0 +1,32 @@
+<Application x:Class="FFmpegStudio.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:FFmpegStudio.Converters"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/DarkTheme.xaml" />
+                <ResourceDictionary Source="Themes/Controls.xaml" />
+                <ResourceDictionary Source="Themes/Icons.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Global converters -->
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+            <converters:InverseBoolConverter x:Key="InverseBool" />
+            <converters:NullToVisibilityConverter x:Key="NullToVisibility" />
+            <converters:TimeSpanToStringConverter x:Key="TimeSpanToString" />
+            <converters:TimeSpanToSecondsConverter x:Key="TimeSpanToSeconds" />
+            <converters:FileSizeConverter x:Key="FileSize" />
+            <converters:PercentageConverter x:Key="Percentage" />
+            <converters:EnumToStringConverter x:Key="EnumToString" />
+
+            <!-- String equality converter for navigation highlighting -->
+            <converters:StringEqualityConverter x:Key="StringEquality" />
+            <converters:StringEqualityToVisibilityConverter x:Key="StringEqualityToVisibility" />
+            <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+            <converters:CountToVisibilityConverter x:Key="CountToVisibility" />
+            <converters:BoolToPlayPauseConverter x:Key="BoolToPlayPause" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,181 @@
+<UserControl x:Class="FFmpegStudio.Views.Pages.CutTrimPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FFmpegStudio.ViewModels">
+    <!-- DataContext is CutTrimViewModel -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel MaxWidth="900">
+            <!-- Header -->
+            <TextBlock Text="Cut / Trim"
+                       FontSize="{StaticResource FontSizeXLarge}"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="Cut segments from your video with smart or exact mode"
+                       FontSize="{StaticResource FontSizeMedium}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,4,0,24" />
+
+            <!-- No file loaded hint -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="24"
+                    Visibility="{Binding MediaInfo, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}"
+                    Margin="0,0,0,16">
+                <TextBlock Text="Open a media file to begin cutting"
+                           Foreground="{StaticResource TextTertiaryBrush}"
+                           HorizontalAlignment="Center"
+                           FontSize="{StaticResource FontSizeMedium}" />
+            </Border>
+
+            <!-- Thumbnail Strip -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="8"
+                    Margin="0,0,0,12"
+                    Visibility="{Binding MediaInfo, Converter={StaticResource NullToVisibility}}">
+                <ItemsControl ItemsSource="{Binding Thumbnails}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Image Source="{Binding}" Height="60" Margin="1,0" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- Time Selection -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Time Range" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+
+                    <!-- Start Slider -->
+                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4">
+                        <Run Text="Start: " />
+                        <Run Text="{Binding StartTime, StringFormat=hh\\:mm\\:ss\\.fff, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                    </TextBlock>
+                    <Slider Minimum="0" Maximum="{Binding TotalSeconds}"
+                            Value="{Binding StartSeconds}"
+                            TickFrequency="0.1" IsSnapToTickEnabled="False" />
+
+                    <!-- End Slider -->
+                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,4">
+                        <Run Text="End: " />
+                        <Run Text="{Binding EndTime, StringFormat=hh\\:mm\\:ss\\.fff, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                    </TextBlock>
+                    <Slider Minimum="0" Maximum="{Binding TotalSeconds}"
+                            Value="{Binding EndSeconds}"
+                            TickFrequency="0.1" IsSnapToTickEnabled="False" />
+
+                    <!-- Duration display -->
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <TextBlock Text="Selection Duration: " Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding Duration, StringFormat=hh\\:mm\\:ss\\.fff}" FontWeight="SemiBold" />
+                        <TextBlock Text="  |  Estimated Size: " Foreground="{StaticResource TextSecondaryBrush}" Margin="16,0,0,0" />
+                        <TextBlock Text="{Binding EstimatedSize}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Cut Mode -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Cut Mode" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="Smart Cut (fast, keyframe-aligned)" IsChecked="{Binding SmartCut}" GroupName="CutMode" Margin="0,0,24,0" />
+                        <RadioButton Content="Exact Cut (re-encode, frame-accurate)" IsChecked="{Binding ExactCut}" GroupName="CutMode" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Segments List -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBlock Text="Segments" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Content="Add Segment" Command="{Binding AddSegmentCommand}" Padding="12,6" />
+                    </DockPanel>
+
+                    <ItemsControl ItemsSource="{Binding Segments}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource BackgroundLightBrush}"
+                                        CornerRadius="{StaticResource SmallCornerRadius}"
+                                        Padding="12,8"
+                                        Margin="0,0,0,4">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Remove"
+                                                Command="{Binding DataContext.RemoveSegmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="8,4" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Start, StringFormat=hh\\:mm\\:ss\\.fff}" />
+                                            <TextBlock Text=" - " Foreground="{StaticResource TextTertiaryBrush}" />
+                                            <TextBlock Text="{Binding End, StringFormat=hh\\:mm\\:ss\\.fff}" />
+                                            <TextBlock Text="{Binding Duration, StringFormat=' ({0:hh\\:mm\\:ss\\.fff})'}"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Output & Progress -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="Output Path" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseOutputCommand}" Margin="8,0,0,0" Padding="16,6" />
+                        <TextBox Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" Height="6"
+                                 Margin="0,0,0,8"
+                                 Visibility="{Binding IsCutting, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding ProgressText}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Visibility="{Binding IsCutting, Converter={StaticResource BoolToVisibility}}"
+                               Margin="0,0,0,12" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Cut" Style="{StaticResource AccentButton}"
+                                Command="{Binding CutCommand}"
+                                Padding="24,10" Margin="0,0,8,0" />
+                        <Button Content="Cancel"
+                                Command="{Binding CancelCutCommand}"
+                                IsEnabled="{Binding IsCutting}"
+                                Padding="24,10" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

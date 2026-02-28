@@ -1,0 +1,159 @@
+<UserControl x:Class="FFmpegStudio.Views.Pages.AudioPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FFmpegStudio.ViewModels">
+    <!-- DataContext is AudioViewModel -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel MaxWidth="900">
+            <!-- Header -->
+            <TextBlock Text="Audio"
+                       FontSize="{StaticResource FontSizeXLarge}"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="Extract, adjust volume, normalize, and apply audio filters"
+                       FontSize="{StaticResource FontSizeMedium}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,4,0,24" />
+
+            <!-- No file loaded hint -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="24"
+                    Visibility="{Binding MediaInfo, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}"
+                    Margin="0,0,0,16">
+                <TextBlock Text="Open a media file to begin audio processing"
+                           Foreground="{StaticResource TextTertiaryBrush}"
+                           HorizontalAlignment="Center"
+                           FontSize="{StaticResource FontSizeMedium}" />
+            </Border>
+
+            <!-- Operation Tabs -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Operation" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <RadioButton Content="Extract Audio" IsChecked="{Binding Operation, Converter={StaticResource StringEquality}, ConverterParameter=Extract}" GroupName="AudioOp" Margin="0,0,12,0" Padding="12,6" />
+                        <RadioButton Content="Volume" IsChecked="{Binding Operation, Converter={StaticResource StringEquality}, ConverterParameter=Volume}" GroupName="AudioOp" Margin="0,0,12,0" Padding="12,6" />
+                        <RadioButton Content="Normalize" IsChecked="{Binding Operation, Converter={StaticResource StringEquality}, ConverterParameter=Normalize}" GroupName="AudioOp" Margin="0,0,12,0" Padding="12,6" />
+                        <RadioButton Content="Filters" IsChecked="{Binding Operation, Converter={StaticResource StringEquality}, ConverterParameter=Filters}" GroupName="AudioOp" Padding="12,6" />
+                    </StackPanel>
+
+                    <!-- Extract Settings -->
+                    <StackPanel Visibility="{Binding Operation, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Extract}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Output Format" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding ExtractFormats}" SelectedItem="{Binding ExtractFormat}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                <TextBlock Text="Bitrate" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding ExtractBitrates}" SelectedItem="{Binding ExtractBitrate}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Volume Settings -->
+                    <StackPanel Visibility="{Binding Operation, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Volume}">
+                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4">
+                            <Run Text="Volume Level: " />
+                            <Run Text="{Binding VolumeLevel, StringFormat={}{0:F2}x}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        </TextBlock>
+                        <Slider Minimum="0" Maximum="5" Value="{Binding VolumeLevel}"
+                                TickFrequency="0.1" IsSnapToTickEnabled="True" />
+                    </StackPanel>
+
+                    <!-- Normalize Settings -->
+                    <StackPanel Visibility="{Binding Operation, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Normalize}">
+                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4">
+                            <Run Text="Target Loudness: " />
+                            <Run Text="{Binding NormalizeTarget, StringFormat={}{0:F0} LUFS}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        </TextBlock>
+                        <Slider Minimum="-40" Maximum="-10" Value="{Binding NormalizeTarget}"
+                                TickFrequency="1" IsSnapToTickEnabled="True" />
+                    </StackPanel>
+
+                    <!-- Filters -->
+                    <StackPanel Visibility="{Binding Operation, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Filters}">
+                        <TextBlock Text="Available Audio Filters" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding AvailableFilters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding DisplayName}"
+                                            Command="{Binding DataContext.AddFilterCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            Padding="10,5" Margin="0,0,6,6" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Active Filters" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,8" />
+                        <ItemsControl ItemsSource="{Binding ActiveFilters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BackgroundLightBrush}"
+                                            CornerRadius="{StaticResource SmallCornerRadius}"
+                                            Padding="12,6" Margin="0,0,0,4">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Remove"
+                                                    Command="{Binding DataContext.RemoveFilterCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" Padding="6,3" />
+                                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Output & Progress -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="Output Path" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseOutputCommand}" Margin="8,0,0,0" Padding="16,6" />
+                        <TextBox Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" Height="6"
+                                 Margin="0,0,0,8"
+                                 Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding ProgressText}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisibility}}"
+                               Margin="0,0,0,12" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Process" Style="{StaticResource AccentButton}"
+                                Command="{Binding ProcessAudioCommand}"
+                                Padding="24,10" Margin="0,0,8,0" />
+                        <Button Content="Cancel"
+                                Command="{Binding CancelProcessingCommand}"
+                                IsEnabled="{Binding IsProcessing}"
+                                Padding="24,10" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

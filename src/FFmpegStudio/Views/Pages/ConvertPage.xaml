@@ -1,0 +1,261 @@
+<UserControl x:Class="FFmpegStudio.Views.Pages.ConvertPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FFmpegStudio.ViewModels">
+    <!-- DataContext is ConvertViewModel -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel MaxWidth="900">
+            <!-- Header -->
+            <TextBlock Text="Convert"
+                       FontSize="{StaticResource FontSizeXLarge}"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="Convert media files between formats with full codec control"
+                       FontSize="{StaticResource FontSizeMedium}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,4,0,24" />
+
+            <!-- No file loaded hint -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="24"
+                    Visibility="{Binding MediaInfo, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}"
+                    Margin="0,0,0,16">
+                <TextBlock Text="Open a media file to begin conversion"
+                           Foreground="{StaticResource TextTertiaryBrush}"
+                           HorizontalAlignment="Center"
+                           FontSize="{StaticResource FontSizeMedium}" />
+            </Border>
+
+            <!-- Preset Selection -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Preset" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+                    <ComboBox ItemsSource="{Binding Presets}"
+                              SelectedItem="{Binding SelectedPreset}"
+                              DisplayMemberPath="Name"
+                              MinWidth="300" />
+                </StackPanel>
+            </Border>
+
+            <!-- Video Settings -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Video" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Row 0: Codec + Preset -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,12">
+                            <TextBlock Text="Codec" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding VideoCodecs}" SelectedItem="{Binding VideoCodec}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,12">
+                            <TextBlock Text="Preset" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding VideoPresets}" SelectedItem="{Binding VideoPreset}" />
+                        </StackPanel>
+
+                        <!-- Row 1: Profile + Tune -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,12">
+                            <TextBlock Text="Profile" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding VideoProfiles}" SelectedItem="{Binding VideoProfile}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,12">
+                            <TextBlock Text="Tune" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding VideoTunes}" SelectedItem="{Binding VideoTune}" />
+                        </StackPanel>
+
+                        <!-- Row 2: CRF / Bitrate -->
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,8,12">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <RadioButton Content="CRF" IsChecked="{Binding UseCrf}" GroupName="RateControl" Margin="0,0,12,0" />
+                                <RadioButton Content="Bitrate" IsChecked="{Binding UseCrf, Converter={StaticResource InverseBool}}" GroupName="RateControl" />
+                            </StackPanel>
+                            <Slider Minimum="0" Maximum="51" Value="{Binding Crf}"
+                                    IsEnabled="{Binding UseCrf}"
+                                    TickFrequency="1" IsSnapToTickEnabled="True" />
+                            <TextBlock Text="{Binding Crf, StringFormat=CRF: {0}}"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="{StaticResource FontSizeSmall}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="1" Margin="8,0,0,12">
+                            <TextBlock Text="Video Bitrate" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding VideoBitrate, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding UseCrf, Converter={StaticResource InverseBool}}" />
+                            <CheckBox Content="Two-Pass Encoding" IsChecked="{Binding TwoPass}" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Row 3: Pixel Format -->
+                        <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,8,12">
+                            <TextBlock Text="Pixel Format" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding PixelFormats}" SelectedItem="{Binding PixelFormat}" />
+                        </StackPanel>
+
+                        <!-- Row 3: Resolution -->
+                        <StackPanel Grid.Row="3" Grid.Column="1" Margin="8,0,0,12">
+                            <CheckBox Content="Custom Resolution" IsChecked="{Binding CustomResolution}" Margin="0,0,0,4" />
+                            <StackPanel Orientation="Horizontal" IsEnabled="{Binding CustomResolution}">
+                                <TextBox Text="{Binding OutputWidth}" Width="80" Margin="0,0,8,0" />
+                                <TextBlock Text="x" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox Text="{Binding OutputHeight}" Width="80" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Row 4: Frame Rate -->
+                        <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,8,12">
+                            <CheckBox Content="Custom Frame Rate" IsChecked="{Binding CustomFrameRate}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding FrameRate}" IsEnabled="{Binding CustomFrameRate}" />
+                        </StackPanel>
+
+                        <!-- Row 4: HW Accel -->
+                        <StackPanel Grid.Row="4" Grid.Column="1" Margin="8,0,0,12">
+                            <TextBlock Text="Hardware Acceleration" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding HwAccelOptions}" SelectedItem="{Binding HwAcceleration}" />
+                        </StackPanel>
+
+                        <!-- Row 5: Stream options -->
+                        <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,4">
+                            <CheckBox Content="Copy Video Stream" IsChecked="{Binding CopyVideo}" Margin="0,0,16,0" />
+                            <CheckBox Content="No Video" IsChecked="{Binding NoVideo}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Audio Settings -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Audio" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,12">
+                            <TextBlock Text="Codec" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding AudioCodecs}" SelectedItem="{Binding AudioCodec}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,12">
+                            <TextBlock Text="Bitrate" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding AudioBitrates}" SelectedItem="{Binding AudioBitrate}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,12">
+                            <TextBlock Text="Sample Rate" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding AudioSampleRate}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,12">
+                            <TextBlock Text="Channels" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding ChannelOptions}" SelectedItem="{Binding AudioChannels}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal">
+                            <CheckBox Content="Copy Audio Stream" IsChecked="{Binding CopyAudio}" Margin="0,0,16,0" />
+                            <CheckBox Content="No Audio" IsChecked="{Binding NoAudio}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Container & Output -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Output" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,8,12">
+                            <TextBlock Text="Container Format" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding ContainerFormats}" SelectedItem="{Binding ContainerFormat}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="8,0,0,12">
+                            <CheckBox Content="MP4 Fast Start (moov atom)" IsChecked="{Binding FastStart}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Output Path" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseOutputCommand}" Margin="8,0,0,0" Padding="16,6" />
+                        <TextBox Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Estimated Size: " Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding EstimatedSize}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Progress & Actions -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,24">
+                <StackPanel>
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" Height="6"
+                                 Margin="0,0,0,8"
+                                 Visibility="{Binding IsConverting, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding ProgressText}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Visibility="{Binding IsConverting, Converter={StaticResource BoolToVisibility}}"
+                               Margin="0,0,0,12" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Convert" Style="{StaticResource AccentButton}"
+                                Command="{Binding ConvertCommand}"
+                                Padding="24,10" Margin="0,0,8,0" />
+                        <Button Content="Cancel"
+                                Command="{Binding CancelConvertCommand}"
+                                IsEnabled="{Binding IsConverting}"
+                                Padding="24,10" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

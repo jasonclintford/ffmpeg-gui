@@ -1,0 +1,166 @@
+<UserControl x:Class="FFmpegStudio.Views.Pages.ImagePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FFmpegStudio.ViewModels">
+    <!-- DataContext is ImageViewModel -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel MaxWidth="900">
+            <!-- Header -->
+            <TextBlock Text="Image Operations"
+                       FontSize="{StaticResource FontSizeXLarge}"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="Extract frames, create GIFs, generate thumbnails"
+                       FontSize="{StaticResource FontSizeMedium}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,4,0,24" />
+
+            <!-- No file loaded hint -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="24"
+                    Visibility="{Binding MediaInfo, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}"
+                    Margin="0,0,0,16">
+                <TextBlock Text="Open a media file to begin image operations"
+                           Foreground="{StaticResource TextTertiaryBrush}"
+                           HorizontalAlignment="Center"
+                           FontSize="{StaticResource FontSizeMedium}" />
+            </Border>
+
+            <!-- Operation Selection -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Operation" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <RadioButton Content="Extract Frames" IsChecked="{Binding Operation, Converter={StaticResource StringEquality}, ConverterParameter=ExtractFrames}" GroupName="ImgOp" Margin="0,0,12,0" Padding="12,6" />
+                        <RadioButton Content="Create GIF" IsChecked="{Binding Operation, Converter={StaticResource StringEquality}, ConverterParameter=GIF}" GroupName="ImgOp" Margin="0,0,12,0" Padding="12,6" />
+                        <RadioButton Content="Thumbnail" IsChecked="{Binding Operation, Converter={StaticResource StringEquality}, ConverterParameter=Thumbnail}" GroupName="ImgOp" Padding="12,6" />
+                    </StackPanel>
+
+                    <!-- Extract Frames Settings -->
+                    <StackPanel Visibility="{Binding Operation, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=ExtractFrames}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,12">
+                                <TextBlock Text="Extract Mode" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox SelectedItem="{Binding ExtractMode}">
+                                    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib">Interval</sys:String>
+                                    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib">Keyframes</sys:String>
+                                    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib">SceneChange</sys:String>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,12">
+                                <TextBlock Text="Interval (seconds)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding ExtractInterval}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Image Format" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding ImageFormats}" SelectedItem="{Binding ImageFormat}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,0">
+                                <TextBlock Text="Quality (2=best, 31=worst)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <Slider Minimum="2" Maximum="31" Value="{Binding ImageQuality}"
+                                        TickFrequency="1" IsSnapToTickEnabled="True" />
+                                <TextBlock Text="{Binding ImageQuality, StringFormat=Quality: {0}}"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           FontSize="{StaticResource FontSizeSmall}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- GIF Settings -->
+                    <StackPanel Visibility="{Binding Operation, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=GIF}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,12">
+                                <TextBlock Text="FPS" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding GifFps}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,12">
+                                <TextBlock Text="Width (px)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding GifWidth}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,12">
+                                <TextBlock Text="Start Time" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding GifStart, StringFormat=hh\\:mm\\:ss}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,12">
+                                <TextBlock Text="Duration" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <TextBox Text="{Binding GifDuration, StringFormat=hh\\:mm\\:ss}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2">
+                                <CheckBox Content="Optimize with palette generation (higher quality)" IsChecked="{Binding GifOptimizePalette}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Thumbnail Settings -->
+                    <StackPanel Visibility="{Binding Operation, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Thumbnail}">
+                        <TextBlock Text="Automatically extracts the best representative frame from the video."
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Output & Progress -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="Output Path" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseOutputCommand}" Margin="8,0,0,0" Padding="16,6" />
+                        <TextBox Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" Height="6"
+                                 Margin="0,0,0,8"
+                                 Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding ProgressText}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisibility}}"
+                               Margin="0,0,0,12" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Process" Style="{StaticResource AccentButton}"
+                                Command="{Binding ProcessCommand}"
+                                Padding="24,10" Margin="0,0,8,0" />
+                        <Button Content="Cancel"
+                                Command="{Binding CancelProcessingCommand}"
+                                IsEnabled="{Binding IsProcessing}"
+                                Padding="24,10" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

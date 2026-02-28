@@ -1,0 +1,296 @@
+<Window x:Class="FFmpegStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:FFmpegStudio.ViewModels"
+        xmlns:pages="clr-namespace:FFmpegStudio.Views.Pages"
+        mc:Ignorable="d"
+        Title="{Binding WindowTitle}"
+        Height="800" Width="1400"
+        MinHeight="600" MinWidth="1000"
+        Background="{StaticResource BackgroundBrush}"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <!-- Navigation Rail -->
+            <ColumnDefinition Width="220" />
+            <!-- Content -->
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <!-- Status Bar -->
+            <RowDefinition Height="32" />
+        </Grid.RowDefinitions>
+
+        <!-- ═══ NAVIGATION RAIL ═══ -->
+        <Border Grid.Column="0" Grid.RowSpan="2"
+                Background="{StaticResource BackgroundDarkBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- App Logo/Title -->
+                <Border DockPanel.Dock="Top" Padding="16,16,16,8">
+                    <StackPanel>
+                        <TextBlock Text="FFmpeg Studio"
+                                   FontSize="{StaticResource FontSizeLarge}"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource AccentBrush}" />
+                        <TextBlock Text="Media Processing Suite"
+                                   FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource TextTertiaryBrush}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Separator DockPanel.Dock="Top" Margin="16,4" />
+
+                <!-- Open File Button -->
+                <Button DockPanel.Dock="Top"
+                        Style="{StaticResource AccentButton}"
+                        Content="Open File"
+                        Command="{Binding OpenFileCommand}"
+                        Margin="12,8,12,4"
+                        Padding="12,8" />
+
+                <!-- Navigation Items -->
+                <ScrollViewer DockPanel.Dock="Top"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="8,8,8,0">
+
+                        <!-- Section: Main -->
+                        <TextBlock Text="MAIN" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextTertiaryBrush}"
+                                   Margin="8,8,0,4" />
+
+                        <RadioButton GroupName="Nav" IsChecked="True"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Dashboard"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource HomeIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Dashboard" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Analysis"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource AnalysisIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Media Info" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- Section: Tools -->
+                        <TextBlock Text="TOOLS" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextTertiaryBrush}"
+                                   Margin="8,16,0,4" />
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Convert"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ConvertIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Convert" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="CutTrim"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource CutIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Cut / Trim" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Merge"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource MergeIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Merge" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="VideoFilters"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource FilterIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Video Filters" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Audio"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource AudioIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Audio" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Image"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource ImageIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Image" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Subtitles"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource SubtitleIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Subtitles" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- Section: Advanced -->
+                        <TextBlock Text="ADVANCED" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextTertiaryBrush}"
+                                   Margin="8,16,0,4" />
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Streaming"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource StreamIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Streaming" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Batch"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource BatchIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Batch Processing" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Timeline"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource TimelineIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Timeline Editor" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <!-- Section: App -->
+                        <TextBlock Text="APP" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextTertiaryBrush}"
+                                   Margin="8,16,0,4" />
+
+                        <RadioButton GroupName="Nav"
+                                     Command="{Binding NavigateToCommand}" CommandParameter="Settings"
+                                     Style="{StaticResource NavRadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource SettingsIcon}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" />
+                                <TextBlock Text="Settings" />
+                            </StackPanel>
+                        </RadioButton>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ═══ CONTENT AREA ═══ -->
+        <Border Grid.Column="1" Grid.Row="0" Padding="0">
+            <Grid>
+                <!-- Loading overlay -->
+                <Border Background="{StaticResource BackgroundBrush}"
+                        Visibility="{Binding IsInitialized, Converter={StaticResource InverseBoolToVisibility}}"
+                        Panel.ZIndex="100">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="FFmpeg Studio"
+                                   FontSize="{StaticResource FontSizeHuge}"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding InitializationStatus}"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,16,0,0" />
+                        <ProgressBar IsIndeterminate="True"
+                                     Width="200" Height="4"
+                                     Margin="0,16,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Page content (simple visibility switching) -->
+                <pages:DashboardPage DataContext="{Binding}"
+                    Visibility="{Binding CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Dashboard}" />
+                <pages:AnalysisPage DataContext="{Binding MediaInfoVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Analysis, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:ConvertPage DataContext="{Binding ConvertVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Convert, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:CutTrimPage DataContext="{Binding CutTrimVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=CutTrim, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:MergePage DataContext="{Binding MergeVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Merge, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:VideoFiltersPage DataContext="{Binding VideoFiltersVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=VideoFilters, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:AudioPage DataContext="{Binding AudioVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Audio, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:ImagePage DataContext="{Binding ImageVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Image, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:SubtitlesPage DataContext="{Binding SubtitlesVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Subtitles, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:StreamingPage DataContext="{Binding StreamingVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Streaming, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:BatchPage DataContext="{Binding BatchVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Batch, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:TimelinePage DataContext="{Binding TimelineVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Timeline, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <pages:SettingsPage DataContext="{Binding SettingsVM}"
+                    Visibility="{Binding DataContext.CurrentPage, Converter={StaticResource StringEqualityToVisibility}, ConverterParameter=Settings, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </Grid>
+        </Border>
+
+        <!-- ═══ STATUS BAR ═══ -->
+        <Border Grid.Column="1" Grid.Row="1"
+                Background="{StaticResource BackgroundDarkBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,0">
+            <DockPanel>
+                <!-- Right side: progress -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ProgressBar Width="120" Height="4"
+                                 Value="{Binding GlobalProgress}"
+                                 Maximum="100"
+                                 Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisibility}}"
+                                 Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding GlobalProgress, StringFormat={}{0:F0}%}"
+                               Foreground="{StaticResource TextTertiaryBrush}"
+                               FontSize="{StaticResource FontSizeSmall}"
+                               Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisibility}}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Left side: status message -->
+                <TextBlock Text="{Binding StatusMessage}"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="{StaticResource FontSizeSmall}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

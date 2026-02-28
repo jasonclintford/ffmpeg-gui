@@ -1,0 +1,142 @@
+<UserControl x:Class="FFmpegStudio.Views.Pages.VideoFiltersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FFmpegStudio.ViewModels">
+    <!-- DataContext is VideoFiltersViewModel -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel MaxWidth="900">
+            <!-- Header -->
+            <TextBlock Text="Video Filters"
+                       FontSize="{StaticResource FontSizeXLarge}"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="Apply color correction, blur, sharpen, overlay, and more"
+                       FontSize="{StaticResource FontSizeMedium}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,4,0,24" />
+
+            <!-- Available Filters -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Available Filters" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+
+                    <!-- Category Filter -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Category: " Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ComboBox ItemsSource="{Binding FilterCategories}" SelectedItem="{Binding SelectedCategory}" MinWidth="150" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding AvailableFilters}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding DisplayName}"
+                                        Command="{Binding DataContext.AddFilterCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"
+                                        Padding="12,6"
+                                        Margin="0,0,6,6"
+                                        ToolTip="{Binding Description}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Active Filter Chain -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Active Filter Chain" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+
+                    <ItemsControl ItemsSource="{Binding ActiveFilters}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource BackgroundLightBrush}"
+                                        CornerRadius="{StaticResource SmallCornerRadius}"
+                                        Padding="12,8"
+                                        Margin="0,0,0,4">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Content="Up"
+                                                    Command="{Binding DataContext.MoveFilterUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" Padding="6,3" Margin="4,0" />
+                                            <Button Content="Down"
+                                                    Command="{Binding DataContext.MoveFilterDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" Padding="6,3" Margin="0,0,4,0" />
+                                            <Button Content="Remove"
+                                                    Command="{Binding DataContext.RemoveFilterCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" Padding="6,3" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Category}" Foreground="{StaticResource TextTertiaryBrush}" FontSize="{StaticResource FontSizeSmall}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Filter Preview String -->
+                    <TextBlock Text="Filter String Preview" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4" />
+                    <Border Background="{StaticResource BackgroundDarkBrush}"
+                            CornerRadius="{StaticResource SmallCornerRadius}"
+                            Padding="12,8">
+                        <TextBlock Text="{Binding FilterPreview}"
+                                   FontFamily="Consolas"
+                                   FontSize="{StaticResource FontSizeSmall}"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Output & Progress -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="Output Path" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseOutputCommand}" Margin="8,0,0,0" Padding="16,6" />
+                        <TextBox Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <ProgressBar Value="{Binding Progress}" Maximum="100" Height="6"
+                                 Margin="0,0,0,8"
+                                 Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding ProgressText}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisibility}}"
+                               Margin="0,0,0,12" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Apply Filters" Style="{StaticResource AccentButton}"
+                                Command="{Binding ApplyFiltersCommand}"
+                                Padding="24,10" Margin="0,0,8,0" />
+                        <Button Content="Cancel"
+                                Command="{Binding CancelProcessingCommand}"
+                                IsEnabled="{Binding IsProcessing}"
+                                Padding="24,10" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

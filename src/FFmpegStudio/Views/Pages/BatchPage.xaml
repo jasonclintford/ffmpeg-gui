@@ -1,0 +1,202 @@
+<UserControl x:Class="FFmpegStudio.Views.Pages.BatchPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FFmpegStudio.ViewModels">
+    <!-- DataContext is BatchViewModel -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel MaxWidth="1100">
+            <!-- Header -->
+            <TextBlock Text="Batch Processing"
+                       FontSize="{StaticResource FontSizeXLarge}"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="Convert multiple files at once using presets"
+                       FontSize="{StaticResource FontSizeMedium}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,4,0,24" />
+
+            <!-- File Queue -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBlock Text="File Queue" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                            <Button Content="Add Files" Command="{Binding AddFilesCommand}" Padding="12,6" Margin="0,0,6,0" />
+                            <Button Content="Add Folder" Command="{Binding AddFolderCommand}" Padding="12,6" Margin="0,0,6,0" />
+                            <Button Content="Clear All" Command="{Binding ClearAllCommand}" Padding="12,6" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Jobs List -->
+                    <Border Background="{StaticResource BackgroundBrush}"
+                            CornerRadius="{StaticResource SmallCornerRadius}"
+                            Padding="4" MinHeight="150" MaxHeight="350">
+                        <ListBox ItemsSource="{Binding Jobs}"
+                                 SelectedItem="{Binding SelectedJob}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="4,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="80" />
+                                            <ColumnDefinition Width="80" />
+                                            <ColumnDefinition Width="100" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding FileSizeFormatted}" Foreground="{StaticResource TextTertiaryBrush}" FontSize="{StaticResource FontSizeSmall}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                   FontSize="{StaticResource FontSizeSmall}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding ProgressText}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                   FontSize="{StaticResource FontSizeSmall}" />
+                                        <ProgressBar Grid.Column="3" Value="{Binding Progress}" Maximum="100" Height="6" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+
+                    <!-- Queue Controls -->
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Move Up" Command="{Binding MoveUpCommand}" Padding="10,5" Margin="0,0,6,0" />
+                        <Button Content="Move Down" Command="{Binding MoveDownCommand}" Padding="10,5" Margin="0,0,6,0" />
+                        <Button Content="Remove" Command="{Binding RemoveSelectedCommand}" Padding="10,5" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Preset Selection -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Encoding Preset" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0" MinWidth="150">
+                            <TextBlock Text="Category" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding PresetCategories}" SelectedItem="{Binding SelectedCategory}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Preset" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding AvailablePresets}" SelectedItem="{Binding SelectedPreset}" DisplayMemberPath="Name" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Custom Args Toggle -->
+                    <CheckBox Content="Use custom FFmpeg arguments instead of preset" IsChecked="{Binding UseCustomArgs}" Margin="0,8,0,0" />
+                    <StackPanel Visibility="{Binding UseCustomArgs, Converter={StaticResource BoolToVisibility}}" Margin="0,8,0,0">
+                        <TextBlock Text="Custom Arguments (use {input} and {output} placeholders)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding CustomArgs, UpdateSourceTrigger=PropertyChanged}"
+                                 FontFamily="Consolas" AcceptsReturn="False" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Output Settings -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Output Settings" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+
+                    <TextBlock Text="Output Directory (leave empty to use source directory)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="Browse" Command="{Binding BrowseOutputDirectoryCommand}" Margin="8,0,0,0" Padding="12,6" />
+                        <TextBox Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <TextBlock Text="Output Suffix" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding OutputSuffix, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="8,0,8,0">
+                            <TextBlock Text="Concurrency" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding ConcurrencyOptions}" SelectedItem="{Binding MaxConcurrent}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Bottom">
+                            <CheckBox Content="Overwrite existing" IsChecked="{Binding OverwriteExisting}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Progress & Controls -->
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource LargeCornerRadius}"
+                    Padding="20"
+                    Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="Progress" FontWeight="SemiBold" FontSize="{StaticResource FontSizeMedium}" Margin="0,0,0,12" />
+
+                    <!-- Stats -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Total" Foreground="{StaticResource TextTertiaryBrush}" FontSize="{StaticResource FontSizeSmall}" />
+                            <TextBlock Text="{Binding TotalCount}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLarge}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Completed" Foreground="{StaticResource SuccessBrush}" FontSize="{StaticResource FontSizeSmall}" />
+                            <TextBlock Text="{Binding CompletedCount}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLarge}" Foreground="{StaticResource SuccessBrush}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Failed" Foreground="{StaticResource ErrorBrush}" FontSize="{StaticResource FontSizeSmall}" />
+                            <TextBlock Text="{Binding FailedCount}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLarge}" Foreground="{StaticResource ErrorBrush}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3">
+                            <TextBlock Text="Overall" Foreground="{StaticResource TextTertiaryBrush}" FontSize="{StaticResource FontSizeSmall}" />
+                            <TextBlock Text="{Binding OverallProgress, StringFormat={}{0:F1}%}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLarge}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ProgressBar Value="{Binding OverallProgress}" Maximum="100" Height="8" Margin="0,0,0,8" />
+                    <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Start Batch" Style="{StaticResource AccentButton}"
+                                Command="{Binding StartBatchCommand}"
+                                IsEnabled="{Binding IsProcessing, Converter={StaticResource InverseBool}}"
+                                Padding="24,10" Margin="0,0,8,0" />
+                        <Button Content="Cancel"
+                                Command="{Binding CancelBatchCommand}"
+                                IsEnabled="{Binding IsProcessing}"
+                                Padding="24,10" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
